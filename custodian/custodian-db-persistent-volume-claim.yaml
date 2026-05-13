@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: custodian-db-data-persistent-volume-claim
+  labels:
+    app: custodian
+    type: local
+spec:
+  volumeName: custodian-db-data-persistent-volume
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      # This can be increased or decreased, but must match the value in custodian-db-persistent-volume.yaml
+      storage: 5Gi

@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: custodian
+  labels:
+    app: custodian
+spec:
+  selector:
+    matchLabels:
+      app: custodian
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: custodian
+    spec:
+      containers:
+        - name: custodian-backend
+          image: localhost:32000/custodian-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+              name: "backend"
+        - name: custodian-frontend
+          image: localhost:32000/custodian-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+              name: "frontend"
+        - name: custodian-queue
+          image: localhost:32000/custodian-queue:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5672
+              name: "queue"
+        - name: custodian-db
+          image: localhost:32000/custodian-db:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+              name: "db"
+          readinessProbe:
+            tcpSocket:
+              port: 5432
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 5432
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          volumeMounts:
+            - mountPath: "/var/lib/postgresql/data"
+              name: custodian-db-storage
+          env:
+            - name: POSTGRES_DB
+              value: postgres
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              value: postgres
+      volumes:
+        - name: custodian-db-storage
+          persistentVolumeClaim:
+            claimName: custodian-db-data-persistent-volume-claim
